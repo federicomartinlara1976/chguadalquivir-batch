@@ -2,7 +2,10 @@ package net.bounceme.chronos.chguadalquivir.reader.mapping;
 
 import java.util.Date;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+
+import com.ibm.icu.math.BigDecimal;
 
 import net.bounceme.chronos.chguadalquivir.model.PuntoControlElement;
 import net.bounceme.chronos.chguadalquivir.model.RegistroDiarioPluviometria;
@@ -34,24 +37,35 @@ public class RegistroPuntoControlRowMapper implements ElementMapper<PuntoControl
 		
 		// Cifras
 		String horaActual = pElement.getElement().select("tr > td:eq(2)").first().text();
-		registro.setHoraActual(Float.valueOf(horaActual.replace(",", ".")));
+		registro.setHoraActual(parseString(horaActual));
 		
 		String horaAnterior = pElement.getElement().select("tr > td:eq(3)").first().text();
-		registro.setHoraAnterior(Float.valueOf(horaAnterior.replace(",", ".")));
+		registro.setHoraAnterior(parseString(horaAnterior));
 		
 		String ultimas12Horas = pElement.getElement().select("tr > td:eq(4)").first().text();
-		registro.setUltimas12Horas(Float.valueOf(ultimas12Horas.replace(",", ".")));
+		registro.setUltimas12Horas(parseString(ultimas12Horas));
 		
 		String hoy = pElement.getElement().select("tr > td:eq(5)").first().text();
-		registro.setHoy(Float.valueOf(hoy.replace(",", ".")));
+		registro.setHoy(parseString(hoy));
 		
 		String ayer = pElement.getElement().select("tr > td:eq(6)").first().text();
-		registro.setAyer(Float.valueOf(ayer.replace(",", ".")));
+		registro.setAyer(parseString(ayer));
 		
 		String unidadMedida = pElement.getElement().select("tr > td:eq(7)").first().text();
 		registro.setUnidadMedida(unidadMedida);
 
 		return registro;
+	}
+	
+	/**
+	 * @param in
+	 * @return
+	 */
+	private Float parseString(String in) {
+		if (StringUtils.isNotBlank(in)) {
+			return Float.valueOf(in.replace(",", "."));
+		}
+		else return BigDecimal.ZERO.floatValue();
 	}
 
 }
