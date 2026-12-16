@@ -10,10 +10,9 @@ import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.repository.explore.JobExplorer;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -28,17 +27,21 @@ public class JobServiceImpl implements JobService {
 	
 	private static final String PROPERTY_FORMAT = "application.%s.cron";
 
-	@Autowired
 	private ApplicationContext ctx;
 
-	@Autowired
-	private JobLauncher jobLauncher;
+	private JobOperator jobLauncher;
 
-	@Autowired
-	private JobExplorer jobExplorer;
+	private JobRepository jobExplorer;
 
-	@Autowired
 	private Environment env;
+
+	public JobServiceImpl(ApplicationContext ctx, JobOperator jobLauncher, JobRepository jobExplorer, Environment env) {
+		super();
+		this.ctx = ctx;
+		this.jobLauncher = jobLauncher;
+		this.jobExplorer = jobExplorer;
+		this.env = env;
+	}
 
 	/**
 	 * @param name
