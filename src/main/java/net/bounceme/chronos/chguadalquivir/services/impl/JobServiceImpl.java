@@ -36,7 +36,6 @@ public class JobServiceImpl implements JobService {
 	private Environment env;
 
 	public JobServiceImpl(ApplicationContext ctx, JobOperator jobLauncher, JobRepository jobExplorer, Environment env) {
-		super();
 		this.ctx = ctx;
 		this.jobLauncher = jobLauncher;
 		this.jobExplorer = jobExplorer;
