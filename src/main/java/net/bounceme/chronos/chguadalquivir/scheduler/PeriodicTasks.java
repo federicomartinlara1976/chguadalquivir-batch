@@ -9,9 +9,8 @@ import org.springframework.batch.core.job.parameters.InvalidJobParametersExcepti
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
 import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.launch.JobRestartException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -24,16 +23,18 @@ import lombok.extern.slf4j.Slf4j;
 @EnableScheduling
 public class PeriodicTasks {
 
-	@Autowired
-	private JobLauncher jobLauncher;
+	private JobOperator jobLauncher;
 
-	@Autowired
-	@Qualifier("importJob")
 	private Job importJob;
 
-	@Autowired
-	@Qualifier("importPluviometria")
 	private Job importPluviometriaJob;
+
+	public PeriodicTasks(JobOperator jobLauncher, @Qualifier("importJob") Job importJob,
+			@Qualifier("importPluviometria") Job importPluviometriaJob) {
+		this.jobLauncher = jobLauncher;
+		this.importJob = importJob;
+		this.importPluviometriaJob = importPluviometriaJob;
+	}
 
 	@Scheduled(cron = "${application.importJob.cron}")
 	public void importJobTask() {
