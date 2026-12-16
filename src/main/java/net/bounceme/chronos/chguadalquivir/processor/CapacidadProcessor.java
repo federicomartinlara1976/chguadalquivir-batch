@@ -2,7 +2,7 @@ package net.bounceme.chronos.chguadalquivir.processor;
 
 import java.util.Objects;
 
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
