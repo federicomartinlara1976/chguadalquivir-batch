@@ -25,6 +25,9 @@ public class RegistroDiarioImporterWriter implements ItemWriter<RegistroDiarioEm
 
 	@Value("${application.queue}")
 	private String queueName;
+	
+	@Value("${application.export.enabled}")
+	private Boolean exportEnabled;
 
 	private RabbitTemplate rabbitTemplate;
 
@@ -76,10 +79,12 @@ public class RegistroDiarioImporterWriter implements ItemWriter<RegistroDiarioEm
     			.fecha(fecha)
     			.build();
 		
-    	CHGuadalquivirMessageDTO<RegistroDiarioDTO> messageDTO = helper.buidMessage(registroDiarioDTO,
-				RegistroDiarioDTO.class, MessageType.REGISTRO_DIARIO);
-		
-		rabbitTemplate.convertAndSend(queueName, messageDTO);
+    	if (exportEnabled) {
+	    	CHGuadalquivirMessageDTO<RegistroDiarioDTO> messageDTO = helper.buidMessage(registroDiarioDTO,
+					RegistroDiarioDTO.class, MessageType.REGISTRO_DIARIO);
+			
+			rabbitTemplate.convertAndSend(queueName, messageDTO);
+    	}
 	}
 
 }
