@@ -3,7 +3,7 @@ package net.bounceme.chronos.chguadalquivir.reader;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemReader;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 

@@ -1,7 +1,7 @@
 package net.bounceme.chronos.chguadalquivir.listener;
 
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobExecutionListener;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.listener.JobExecutionListener;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,7 +14,7 @@ public abstract class AbstractListener implements JobExecutionListener {
 	public void beforeJob(JobExecution jobExecution) {
 		initializeConfig(jobExecution);
 		
-		log.info("JOBLISTENER: Se va a ejecutar el Job con ID: {}", jobExecution.getJobId());
+		log.info("JOBLISTENER: Se va a ejecutar el Job con ID: {}", jobExecution.getId());
 		startTime = System.currentTimeMillis();
 	}
 
@@ -23,7 +23,7 @@ public abstract class AbstractListener implements JobExecutionListener {
 		Long duration = System.currentTimeMillis() - startTime;
 		updateStatus(jobExecution);
 		log.info("JOBLISTENER: Se ha terminado de ejecutar el Job con ID: {}, ha tardado {} ms",
-				jobExecution.getJobId(), duration);
+				jobExecution.getId(), duration);
 	}
 	
 	protected abstract void initializeConfig(JobExecution jobExecution);

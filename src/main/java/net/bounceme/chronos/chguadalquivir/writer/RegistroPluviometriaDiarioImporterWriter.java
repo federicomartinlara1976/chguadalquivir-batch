@@ -3,9 +3,8 @@ package net.bounceme.chronos.chguadalquivir.writer;
 import java.text.SimpleDateFormat;
 import java.util.Optional;
 
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.stereotype.Component;
 
 import lombok.SneakyThrows;
@@ -18,16 +17,21 @@ import net.bounceme.chronos.chguadalquivir.repository.RepositoryCollectionCustom
 @Slf4j
 public class RegistroPluviometriaDiarioImporterWriter implements ItemWriter<RegistroDiarioPluviometria> {
 	
-	@Autowired
 	private RegistroDiarioPluviometriaRepository registroDiarioPluviometriaRepository;
 	
-	@Autowired
 	private RepositoryCollectionCustom repositoryCollectionCustom;
 	
-	@Autowired
 	private SimpleDateFormat dateFormat;
+	
+    public RegistroPluviometriaDiarioImporterWriter(
+			RegistroDiarioPluviometriaRepository registroDiarioPluviometriaRepository,
+			RepositoryCollectionCustom repositoryCollectionCustom, SimpleDateFormat dateFormat) {
+		this.registroDiarioPluviometriaRepository = registroDiarioPluviometriaRepository;
+		this.repositoryCollectionCustom = repositoryCollectionCustom;
+		this.dateFormat = dateFormat;
+	}
 
-    @Override
+	@Override
     @SneakyThrows
     public synchronized void write(Chunk<? extends RegistroDiarioPluviometria> items) {
     	

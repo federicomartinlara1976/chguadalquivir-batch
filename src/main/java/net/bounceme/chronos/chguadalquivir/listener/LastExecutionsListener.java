@@ -1,7 +1,7 @@
 package net.bounceme.chronos.chguadalquivir.listener;
 
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 

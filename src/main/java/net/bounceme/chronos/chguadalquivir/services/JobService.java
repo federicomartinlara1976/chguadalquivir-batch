@@ -2,7 +2,7 @@ package net.bounceme.chronos.chguadalquivir.services;
 
 import java.util.List;
 
-import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.job.JobInstance;
 
 import net.bounceme.chronos.chguadalquivir.model.ExecutionResult;
 

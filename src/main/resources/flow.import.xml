@@ -23,7 +23,7 @@
 					writer="registroDiarioImporterWriter" commit-interval="5" skip-limit="2">
 					
 					<batch:skippable-exception-classes>
-						<batch:include class="org.springframework.batch.item.validator.ValidationException"/>
+						<batch:include class="org.springframework.batch.infrastructure.item.validator.ValidationException"/>
 					</batch:skippable-exception-classes>
 					
 					<batch:listeners>
@@ -48,7 +48,7 @@
 	<bean id="registroDiarioItemReader"
 		class="net.bounceme.chronos.chguadalquivir.reader.DailyRegisterItemReader"/>
 	
-	<bean id="registroDiarioProcessor" class="org.springframework.batch.item.validator.ValidatingItemProcessor">
+	<bean id="registroDiarioProcessor" class="org.springframework.batch.infrastructure.item.validator.ValidatingItemProcessor">
 		<property name="filter" value="false" />
 		<property name="validator" ref="registroValidator"/>
 	</bean>

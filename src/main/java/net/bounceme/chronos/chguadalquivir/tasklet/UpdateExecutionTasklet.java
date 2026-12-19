@@ -5,11 +5,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
+import org.springframework.batch.core.step.StepContribution;
 import org.springframework.batch.core.step.tasklet.Tasklet;
-import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -25,11 +24,14 @@ import net.bounceme.chronos.chguadalquivir.repository.ExecutionsRepository;
 @Slf4j
 public class UpdateExecutionTasklet implements Tasklet {
 	
-	@Autowired
 	private ExecutionsRepository executionsRepository;
 	
-	@Autowired
 	private SimpleDateFormat dateFormat;
+	
+	public UpdateExecutionTasklet(ExecutionsRepository executionsRepository, SimpleDateFormat dateFormat) {
+		this.executionsRepository = executionsRepository;
+		this.dateFormat = dateFormat;
+	}
 
 	@Override
 	public RepeatStatus execute(StepContribution contribution, ChunkContext chunkContext) throws Exception {

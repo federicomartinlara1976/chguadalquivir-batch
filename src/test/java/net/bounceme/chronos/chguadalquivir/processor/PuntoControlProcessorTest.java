@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 import net.bounceme.chronos.chguadalquivir.model.PuntoControl;
 
@@ -208,7 +209,7 @@ class PuntoControlProcessorTest {
         // Given - La clase PuntoControlProcessor
         
         // Then - Debe implementar ItemProcessor<PuntoControl, PuntoControl>
-        assertTrue(org.springframework.batch.item.ItemProcessor.class.isAssignableFrom(PuntoControlProcessor.class));
+        assertTrue(ItemProcessor.class.isAssignableFrom(PuntoControlProcessor.class));
     }
 
     @Test

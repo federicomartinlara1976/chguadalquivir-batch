@@ -19,7 +19,8 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.item.file.FlatFileParseException;
+import org.springframework.batch.core.listener.SkipListener;
+import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
 
 @ExtendWith(MockitoExtension.class)
 class CustomSkipListenerTest {
@@ -166,7 +167,7 @@ class CustomSkipListenerTest {
         // Given - La clase CustomSkipListener
         
         // Then - Debe implementar SkipListener<Object, Object>
-        assertTrue(org.springframework.batch.core.SkipListener.class.isAssignableFrom(CustomSkipListener.class));
+        assertTrue(SkipListener.class.isAssignableFrom(CustomSkipListener.class));
     }
 
     @Test

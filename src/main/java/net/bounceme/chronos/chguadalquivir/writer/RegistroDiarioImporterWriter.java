@@ -5,8 +5,8 @@ import java.util.Date;
 import java.util.Optional;
 
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +25,9 @@ public class RegistroDiarioImporterWriter implements ItemWriter<RegistroDiarioEm
 
 	@Value("${application.queue}")
 	private String queueName;
+	
+	@Value("${application.export.enabled}")
+	private Boolean exportEnabled;
 
 	private RabbitTemplate rabbitTemplate;
 
@@ -76,10 +79,12 @@ public class RegistroDiarioImporterWriter implements ItemWriter<RegistroDiarioEm
     			.fecha(fecha)
     			.build();
 		
-    	CHGuadalquivirMessageDTO<RegistroDiarioDTO> messageDTO = helper.buidMessage(registroDiarioDTO,
-				RegistroDiarioDTO.class, MessageType.REGISTRO_DIARIO);
-		
-		rabbitTemplate.convertAndSend(queueName, messageDTO);
+    	if (exportEnabled) {
+	    	CHGuadalquivirMessageDTO<RegistroDiarioDTO> messageDTO = helper.buidMessage(registroDiarioDTO,
+					RegistroDiarioDTO.class, MessageType.REGISTRO_DIARIO);
+			
+			rabbitTemplate.convertAndSend(queueName, messageDTO);
+    	}
 	}
 
 }
