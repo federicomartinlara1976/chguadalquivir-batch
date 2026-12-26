@@ -1,10 +1,8 @@
 package net.bounceme.chronos.chguadalquivir.writer;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Optional;
 
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,10 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.bounceme.chronos.chguadalquivir.model.RegistroDiarioEmbalse;
 import net.bounceme.chronos.chguadalquivir.repository.RegistroDiarioEmbalseRepository;
 import net.bounceme.chronos.chguadalquivir.repository.RepositoryCollectionCustom;
-import net.bounceme.chronos.chguadalquivir.support.CHGuadalquivirHelper;
-import net.bounceme.chronos.dto.chguadalquivir.CHGuadalquivirMessageDTO;
-import net.bounceme.chronos.dto.chguadalquivir.MessageType;
-import net.bounceme.chronos.dto.chguadalquivir.RegistroDiarioDTO;
 
 @Component
 @Slf4j
@@ -26,28 +20,17 @@ public class RegistroDiarioImporterWriter implements ItemWriter<RegistroDiarioEm
 	@Value("${application.queue}")
 	private String queueName;
 	
-	@Value("${application.export.enabled}")
-	private Boolean exportEnabled;
+	private final RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository;
 
-	private RabbitTemplate rabbitTemplate;
+	private final RepositoryCollectionCustom repositoryCollectionCustom;
 
-	private RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository;
+	private final SimpleDateFormat dateFormat;
 
-	private RepositoryCollectionCustom repositoryCollectionCustom;
-
-	private SimpleDateFormat dateFormat;
-
-	private CHGuadalquivirHelper helper;
-
-	public RegistroDiarioImporterWriter(RabbitTemplate rabbitTemplate,
-			RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository,
-			RepositoryCollectionCustom repositoryCollectionCustom, SimpleDateFormat dateFormat,
-			CHGuadalquivirHelper helper) {
-		this.rabbitTemplate = rabbitTemplate;
+	public RegistroDiarioImporterWriter(RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository,
+			RepositoryCollectionCustom repositoryCollectionCustom, SimpleDateFormat dateFormat) {
 		this.registroDiarioEmbalseRepository = registroDiarioEmbalseRepository;
 		this.repositoryCollectionCustom = repositoryCollectionCustom;
 		this.dateFormat = dateFormat;
-		this.helper = helper;
 	}
 
 	@Override
@@ -68,23 +51,6 @@ public class RegistroDiarioImporterWriter implements ItemWriter<RegistroDiarioEm
     	e.setId(dateFormat.format(e.getFecha()));
     	registroDiarioEmbalseRepository.save(e);
     	log.info("Writed {}", e.toString());
-    	
-    	Date fecha = dateFormat.parse(e.getId());
-    	
-    	RegistroDiarioDTO registroDiarioDTO = RegistroDiarioDTO.builder()
-    			.codigoEmbalse(e.getCodigo())
-    			.porcentaje(e.getPorcentaje())
-    			.volumen(e.getVolumen())
-    			.nivel(e.getNivel())
-    			.fecha(fecha)
-    			.build();
-		
-    	if (exportEnabled) {
-	    	CHGuadalquivirMessageDTO<RegistroDiarioDTO> messageDTO = helper.buidMessage(registroDiarioDTO,
-					RegistroDiarioDTO.class, MessageType.REGISTRO_DIARIO);
-			
-			rabbitTemplate.convertAndSend(queueName, messageDTO);
-    	}
 	}
 
 }
