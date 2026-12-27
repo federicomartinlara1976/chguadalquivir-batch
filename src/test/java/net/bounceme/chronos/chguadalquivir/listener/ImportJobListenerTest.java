@@ -29,17 +29,12 @@ import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 
-import net.bounceme.chronos.notifications.services.NotificationService;
-
 @ExtendWith(MockitoExtension.class)
 class ImportJobListenerTest {
 
     private ImportJobListener importJobListener;
 
     private MockedStatic<LoggerFactory> loggerFactoryMock;
-
-    @Mock
-    private NotificationService notificationService;
 
     @Mock
     private JobExecution jobExecution;
@@ -58,7 +53,7 @@ class ImportJobListenerTest {
                         .thenReturn(logger);
         
         // Creamos la instancia del listener
-        importJobListener = new ImportJobListener(notificationService);
+        importJobListener = new ImportJobListener();
         
         // Configuración común para jobExecution
         lenient().when(jobExecution.getExecutionContext()).thenReturn(executionContext);
@@ -73,10 +68,10 @@ class ImportJobListenerTest {
 
     @Test
     void testConstructor() {
-        // Given - NotificationService mockeado
+        // Given -  mockeado
         
         // When - Creamos el listener
-        ImportJobListener listener = new ImportJobListener(notificationService);
+        ImportJobListener listener = new ImportJobListener();
         
         // Then - Debe crearse correctamente
         assertNotNull(listener);
@@ -104,7 +99,6 @@ class ImportJobListenerTest {
         
         // Then - Debe establecer exit status como COMPLETED y enviar notificación OK
         verify(jobExecution).setExitStatus(new ExitStatus("COMPLETED", "La tarea ha sido ejecutada correctamente"));
-        verify(notificationService).sendNotification("chguadalquivir-batch", "La tarea ha sido ejecutada correctamente", "OK");
         verify(logger, never()).error(anyString());
     }
 
@@ -132,7 +126,6 @@ class ImportJobListenerTest {
         
         // Then - Debe tratarlo como no ejecutado (COMPLETED)
         verify(jobExecution).setExitStatus(new ExitStatus("COMPLETED", "La tarea ha sido ejecutada correctamente"));
-        verify(notificationService).sendNotification("chguadalquivir-batch", "La tarea ha sido ejecutada correctamente", "OK");
         verify(logger, never()).error(anyString());
     }
 
@@ -147,7 +140,6 @@ class ImportJobListenerTest {
         
         // Then - No debe hacer nada
         verify(jobExecution, never()).setExitStatus(any(ExitStatus.class));
-        verify(notificationService, never()).sendNotification(anyString(), anyString(), anyString());
         verify(logger, never()).error(anyString());
     }
 
@@ -162,7 +154,6 @@ class ImportJobListenerTest {
         
         // Then - No debe hacer nada (solo actúa en COMPLETED)
         verify(jobExecution, never()).setExitStatus(any(ExitStatus.class));
-        verify(notificationService, never()).sendNotification(anyString(), anyString(), anyString());
         verify(logger, never()).error(anyString());
     }
 
@@ -177,7 +168,6 @@ class ImportJobListenerTest {
         
         // Then - Debe tratarlo como no ejecutado (COMPLETED)
         verify(jobExecution).setExitStatus(new ExitStatus("COMPLETED", "La tarea ha sido ejecutada correctamente"));
-        verify(notificationService).sendNotification("chguadalquivir-batch", "La tarea ha sido ejecutada correctamente", "OK");
     }
 
     @Test
@@ -208,11 +198,10 @@ class ImportJobListenerTest {
         
         // Then - Debe ejecutar la lógica correcta cada vez
         verify(jobExecution, times(2)).setExitStatus(new ExitStatus("COMPLETED", "La tarea ha sido ejecutada correctamente"));
-        verify(notificationService, times(2)).sendNotification("chguadalquivir-batch", "La tarea ha sido ejecutada correctamente", "OK");
     }
 
     @Test
-    void testNotificationServiceInteraction() {
+    void testInteraction() {
         // Given - Job completado no ejecutado
         when(jobExecution.getStatus()).thenReturn(BatchStatus.COMPLETED);
         when(executionContext.get("ALREADY_EXECUTED")).thenReturn(null);
@@ -221,7 +210,6 @@ class ImportJobListenerTest {
         importJobListener.updateStatus(jobExecution);
         
         // Then - Debe interactuar correctamente con el notification service
-        verify(notificationService).sendNotification("chguadalquivir-batch", "La tarea ha sido ejecutada correctamente", "OK");
     }
 
     @Test

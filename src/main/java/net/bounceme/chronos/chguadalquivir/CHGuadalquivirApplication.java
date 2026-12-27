@@ -7,7 +7,6 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.ImportResource;
 
 import lombok.extern.slf4j.Slf4j;
-import net.bounceme.chronos.notifications.services.NotificationService;
 
 @SpringBootApplication(exclude={BatchAutoConfiguration.class})
 @ImportResource({
@@ -29,12 +28,6 @@ import net.bounceme.chronos.notifications.services.NotificationService;
 @Slf4j
 public class CHGuadalquivirApplication implements CommandLineRunner {
 
-	private NotificationService notificationService;
-
-	public CHGuadalquivirApplication(NotificationService notificationService) {
-		this.notificationService = notificationService;
-	}
-
 	public static void main(String[] args) {
 		SpringApplicationBuilder builder = new SpringApplicationBuilder(CHGuadalquivirApplication.class);
 		builder.headless(false);
@@ -45,6 +38,5 @@ public class CHGuadalquivirApplication implements CommandLineRunner {
 	public void run(String... args) throws Exception {
 		String version = System.getProperty("java.version");
 		log.debug("Java version: {}", version);
-		notificationService.sendNotification("chguadalquivir-batch", "Proceso automatizado iniciado correctamente", "OK");
 	}
 }
