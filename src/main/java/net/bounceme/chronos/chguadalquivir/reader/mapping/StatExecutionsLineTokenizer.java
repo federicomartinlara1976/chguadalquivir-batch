@@ -1,6 +1,6 @@
 package net.bounceme.chronos.chguadalquivir.reader.mapping;
 
-import org.springframework.batch.item.file.transform.DelimitedLineTokenizer;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 

@@ -8,10 +8,9 @@ import java.util.Map;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
-import org.springframework.batch.item.ExecutionContext;
-import org.springframework.batch.item.ItemReader;
-import org.springframework.batch.item.ItemStreamSupport;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemStream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -26,24 +25,28 @@ import net.bounceme.chronos.chguadalquivir.support.CHGuadalquivirHelper;
 
 @Component
 @Slf4j
-public class DailyRegisterItemReader extends ItemStreamSupport implements ItemReader<RegistroDiarioEmbalse> {
+public class DailyRegisterItemReader implements ItemReader<RegistroDiarioEmbalse>, ItemStream {
 
 	@Value("${application.importJob.url}")
 	private String url;
 
-	@Autowired
 	private ObjectMapper mapper;
 
-	@Autowired
 	private CHGuadalquivirHelper helper;
 
-	@Autowired
 	private EmbalseRowMapper elementMapper;
 
 	private List<ZonaElement> records;
 
 	private Integer index = 0;
 	
+	public DailyRegisterItemReader(ObjectMapper mapper, CHGuadalquivirHelper helper,
+			EmbalseRowMapper elementMapper) {
+		this.mapper = mapper;
+		this.helper = helper;
+		this.elementMapper = elementMapper;
+	}
+
 	@Override
 	public void open(ExecutionContext executionContext) {
 		initialize();

@@ -4,32 +4,31 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.Valid;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import net.bounceme.chronos.chguadalquivir.model.ExecutionResult;
 import net.bounceme.chronos.chguadalquivir.model.Task;
 import net.bounceme.chronos.chguadalquivir.services.JobService;
 
-@CrossOrigin(origins = { "*" })
 @RestController
-@RequestMapping("/api/jobs")
+@RequestMapping("/chguadalquivir-batch/jobs")
 @Slf4j
 public class JobController {
 
-	@Autowired
 	private JobService jobService;
+	
+	public JobController(JobService jobService) {
+		this.jobService = jobService;
+	}
 
 	@PostMapping("/execute")
 	@SneakyThrows

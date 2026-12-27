@@ -4,60 +4,59 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.batch.item.ItemWriter;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
 import net.bounceme.chronos.chguadalquivir.model.Embalse;
 import net.bounceme.chronos.chguadalquivir.model.RegistroDiarioEmbalse;
-import net.bounceme.chronos.chguadalquivir.model.jpa.EmbalseJpa;
-import net.bounceme.chronos.chguadalquivir.model.jpa.RegistroJpa;
 import net.bounceme.chronos.chguadalquivir.repository.RegistroDiarioEmbalseRepository;
 import net.bounceme.chronos.chguadalquivir.repository.RepositoryCollectionCustom;
-import net.bounceme.chronos.chguadalquivir.services.EmbalseService;
-import net.bounceme.chronos.chguadalquivir.services.RegistroService;
+import net.bounceme.chronos.dto.chguadalquivir.RegistroDiarioDTO;
 
 @Component
 @Slf4j
 public class DiarioImporterWriter implements ItemWriter<Embalse> {
 	
-	@Autowired
-	private EmbalseService embalseService;
+	@Value("${application.queue}")
+	private String queueName;
 	
-	@Autowired
-	private RegistroService registroService;
+	private final RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository;
 	
-	@Autowired
-	private RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository;
+	private final RepositoryCollectionCustom repositoryCollectionCustom;
 	
-	@Autowired
-	private RepositoryCollectionCustom repositoryCollectionCustom;
+	private final SimpleDateFormat dateFormat;
 	
-	@Autowired
-	private SimpleDateFormat dateFormat;
+	public DiarioImporterWriter(
+			RegistroDiarioEmbalseRepository registroDiarioEmbalseRepository,
+			RepositoryCollectionCustom repositoryCollectionCustom, SimpleDateFormat dateFormat) {
+		this.registroDiarioEmbalseRepository = registroDiarioEmbalseRepository;
+		this.repositoryCollectionCustom = repositoryCollectionCustom;
+		this.dateFormat = dateFormat;
+	}
 
-    @Override
-    public synchronized void write(List<? extends Embalse> items) throws Exception {
+	@Override
+    public synchronized void write(Chunk<? extends Embalse> items) throws Exception {
         for (Embalse embalse : items) {
-        	EmbalseJpa embalseJpa = embalseService.getByCode(embalse.getId());
-        	
-        	repositoryCollectionCustom.setCollectionName(embalseJpa.getCodigo());
+        	repositoryCollectionCustom.setCollectionName(embalse.getId());
         	
         	List<RegistroDiarioEmbalse> registros = registroDiarioEmbalseRepository.findAll();
             
         	for (RegistroDiarioEmbalse registro : registros) {
-        		RegistroJpa registroJpa = new RegistroJpa();
-        		registroJpa.setEmbalse(embalseJpa);
-        		registroJpa.setPorcentaje(registro.getPorcentaje());
-        		registroJpa.setVolumen(registro.getVolumen());
-        		registroJpa.setNivel(registro.getNivel());
         		
         		Date fecha = dateFormat.parse(registro.getId());
-        		registroJpa.setFecha(fecha);
         		
-        		registroService.write(registroJpa);
-        		log.info("Writed {}", registroJpa.toString());
+        		RegistroDiarioDTO registroDiarioDTO = RegistroDiarioDTO.builder()
+            			.codigoEmbalse(embalse.getId())
+            			.porcentaje(registro.getPorcentaje())
+            			.volumen(registro.getVolumen())
+            			.nivel(registro.getNivel())
+            			.fecha(fecha)
+            			.build();
+        		
+        		log.info("Writed {}", registroDiarioDTO.toString());
         	}
         }
     }

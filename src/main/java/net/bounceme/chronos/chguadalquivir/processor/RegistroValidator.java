@@ -1,15 +1,13 @@
 package net.bounceme.chronos.chguadalquivir.processor;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.ConstraintViolationException;
-
-import org.springframework.batch.item.validator.ValidationException;
-import org.springframework.batch.item.validator.Validator;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.batch.infrastructure.item.validator.Validator;
 import org.springframework.stereotype.Component;
 
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 import net.bounceme.chronos.chguadalquivir.model.RegistroDiarioEmbalse;
+import net.bounceme.chronos.chguadalquivir.support.Utils;
 import net.bounceme.chronos.chguadalquivir.validation.ValidatorService;
 
 /**
@@ -20,17 +18,19 @@ import net.bounceme.chronos.chguadalquivir.validation.ValidatorService;
 @Slf4j
 public class RegistroValidator implements Validator<RegistroDiarioEmbalse> {
 	
-	@Autowired
 	private ValidatorService<RegistroDiarioEmbalse> validatorService;
+
+	public RegistroValidator(ValidatorService<RegistroDiarioEmbalse> validatorService) {
+		this.validatorService = validatorService;
+	}
 
 	@Override
 	public void validate(RegistroDiarioEmbalse value) {
 		try {
 			validatorService.validate(value);
 		} catch (ConstraintViolationException e) {
-			for (ConstraintViolation<?> violation : e.getConstraintViolations()) {
-				log.error(violation.getMessage());
-			}
+			Utils.logViolations(log, e.getConstraintViolations());
+			
 			throw new ValidationException(String.format("El embalse [%s] no se va a procesar", value.getCodigo()));
 		}
 	}

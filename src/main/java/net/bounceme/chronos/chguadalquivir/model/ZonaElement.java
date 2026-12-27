@@ -2,8 +2,6 @@ package net.bounceme.chronos.chguadalquivir.model;
 
 import java.io.Serializable;
 
-import javax.persistence.Transient;
-
 import org.jsoup.nodes.Element;
 
 import lombok.Builder;
@@ -20,6 +18,5 @@ public class ZonaElement implements Serializable {
 	
 	private Zona zona;
 	
-	@Transient
-	private Element element;
+	private transient Element element;
 }

@@ -18,7 +18,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -28,6 +27,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import net.bounceme.chronos.chguadalquivir.model.Zona;
+import net.bounceme.chronos.dto.chguadalquivir.CHGuadalquivirMessageDTO;
+import net.bounceme.chronos.dto.chguadalquivir.MessageType;
 
 @Component
 @Scope("prototype")
@@ -36,8 +37,11 @@ public class CHGuadalquivirHelper {
 
 	private static final String VALUE = "value";
 
-	@Autowired
 	private SimpleDateFormat dateFormat;
+	
+	public CHGuadalquivirHelper(SimpleDateFormat dateFormat) {
+		this.dateFormat = dateFormat;
+	}
 
 	/**
 	 * @param mapper
@@ -136,5 +140,23 @@ public class CHGuadalquivirHelper {
 	public Double round(Double input, Integer scale) {
 		BigDecimal bd = BigDecimal.valueOf(input).setScale(scale, RoundingMode.HALF_EVEN);
 		return bd.doubleValue();
+	}
+	
+	public <T> CHGuadalquivirMessageDTO<T> buidMessage(T data, Class<T> typeClass, MessageType messageType) {
+		CHGuadalquivirMessageDTO<T> messageDTO = new CHGuadalquivirMessageDTO<>();
+		messageDTO.setClassName(typeClass.getName());
+		messageDTO.setMessageType(messageType);
+		messageDTO.setData(data);
+		
+		return messageDTO;
+	}
+	
+	public Float parseNum(String num) {
+		try {
+			return Float.valueOf(num);
+		} catch (NumberFormatException e) {
+			log.warn("Cadena con valor {} no numérica", num);
+			return BigDecimal.ZERO.floatValue();
+		}
 	}
 }

@@ -1,54 +1,36 @@
 package net.bounceme.chronos.chguadalquivir.writer;
 
-import java.util.List;
-import java.util.Objects;
-
-import org.springframework.batch.item.ItemWriter;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
 import net.bounceme.chronos.chguadalquivir.model.Embalse;
-import net.bounceme.chronos.chguadalquivir.model.jpa.EmbalseJpa;
-import net.bounceme.chronos.chguadalquivir.model.jpa.ZonaJpa;
-import net.bounceme.chronos.chguadalquivir.services.EmbalseService;
-import net.bounceme.chronos.chguadalquivir.services.ZonaService;
+import net.bounceme.chronos.dto.chguadalquivir.EmbalseDTO;
 
 @Component
 @Slf4j
 public class EmbalseImporterWriter implements ItemWriter<Embalse> {
 	
-	@Autowired
-	private ZonaService zonaService;
+	@Value("${application.queue}")
+	private String queueName;
 	
-	@Autowired
-	private EmbalseService embalseService;
-
-    @Override
-    public synchronized void write(List<? extends Embalse> items) throws Exception {
+	@Override
+    public synchronized void write(Chunk<? extends Embalse> items) throws Exception {
         for (Embalse embalse : items) {
-        	EmbalseJpa embalseJpa = embalseService.getByCode(embalse.getId());
         	
-        	if (Objects.isNull(embalseJpa)) {
-        		embalseJpa = new EmbalseJpa();
-            	embalseJpa.setCodigo(embalse.getId());
-            	embalseJpa.setEmbalse(embalse.getNombre());
-            	embalseJpa.setCapacidad(embalse.getCapacidad());
-            	embalseJpa.setMen(embalse.getMen());
-            	
-            	String codZona = embalse.getId().split("-")[0];
-            	ZonaJpa zonaJpa = zonaService.getByCode(codZona);
-            	if (!Objects.isNull(zonaJpa)) {
-            		embalseJpa.setZona(zonaJpa);
-            	}
-        	}
-        	else {
-        		embalseJpa.setCapacidad(embalse.getCapacidad());
-            	embalseJpa.setMen(embalse.getMen());
-        	}
+        	String codigoZona = embalse.getId().substring(0, 2);
         	
-        	embalseService.write(embalseJpa);
-            log.info("Writed {}", embalseJpa.toString());
+        	EmbalseDTO embalseDTO = EmbalseDTO.builder()
+        			.codigo(embalse.getId())
+        			.nombreEmbalse(embalse.getNombre())
+        			.capacidad(embalse.getCapacidad())
+        			.men(embalse.getMen())
+        			.codigoZona(codigoZona)
+        			.build();
+    		
+        	log.info("Writed {}", embalseDTO.toString());
         }
     }
 

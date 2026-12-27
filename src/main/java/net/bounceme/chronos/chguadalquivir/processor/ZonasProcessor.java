@@ -1,6 +1,6 @@
 package net.bounceme.chronos.chguadalquivir.processor;
 
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 
 import net.bounceme.chronos.chguadalquivir.model.Zona;
@@ -9,7 +9,7 @@ import net.bounceme.chronos.chguadalquivir.model.Zona;
 public class ZonasProcessor implements ItemProcessor<Zona, Zona> {
 
 	@Override
-	public Zona process(Zona item) throws Exception {
+	public Zona process(Zona item) {
 		return item;
 	}
 
